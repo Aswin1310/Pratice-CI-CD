@@ -4,8 +4,8 @@ import "./App.css";
 function App() {
   const [todos, setTodos] = useState([]);
   const [task, setTask] = useState("");
+  const [darkMode, setDarkMode] = useState(false);
 
-  // Fetch todos from backend
   const fetchTodos = async () => {
     const response = await fetch("/api/todos");
     const data = await response.json();
@@ -16,7 +16,6 @@ function App() {
     fetchTodos();
   }, []);
 
-  // Add a todo
   const addTodo = async () => {
     if (!task.trim()) return;
 
@@ -30,7 +29,6 @@ function App() {
     fetchTodos();
   };
 
-  // Complete a todo
   const completeTodo = async (id) => {
     await fetch(`/api/todos/${id}`, {
       method: "PUT",
@@ -39,7 +37,6 @@ function App() {
     fetchTodos();
   };
 
-  // Delete a todo
   const deleteTodo = async (id) => {
     await fetch(`/api/todos/${id}`, {
       method: "DELETE",
@@ -49,7 +46,11 @@ function App() {
   };
 
   return (
-    <div className="container">
+    <div className={darkMode ? "container dark-mode" : "container"}>
+      <button onClick={() => setDarkMode(!darkMode)}>
+        {darkMode ? "Light Mode" : "Dark Mode"}
+      </button>
+
       <h1>My Todo List</h1>
 
       <div className="input-section">

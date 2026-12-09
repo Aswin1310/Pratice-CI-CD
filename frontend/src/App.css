@@ -43,3 +43,20 @@ li {
   align-items: center;
   margin-top: 15px;
 }
+
+/* Dark Mode */
+
+.container.dark-mode {
+  background: #1e293b;
+  color: white;
+}
+
+.container.dark-mode input {
+  background: #334155;
+  color: white;
+  border: 1px solid #64748b;
+}
+
+.container.dark-mode input::placeholder {
+  color: #cbd5e1;
+}
