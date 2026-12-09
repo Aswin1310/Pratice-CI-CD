@@ -1,14 +1,14 @@
 services:
   backend:
-    image: todo-backend:1.0
+    image: aswinsdockerr/todo-backend:latest
     container_name: todo-backend
     restart: unless-stopped
 
   frontend:
-    image: todo-frontend:1.0
+    image: aswinsdockerr/todo-frontend:latest
     container_name: todo-frontend
     ports:
-      - "8081:80"
+      - "${APP_PORT:-8081}:80"
     depends_on:
       - backend
     restart: unless-stopped
