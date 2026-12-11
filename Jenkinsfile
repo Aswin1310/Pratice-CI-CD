@@ -240,7 +240,7 @@ pipeline {
 
                             curl --retry 10 --retry-delay 3 \
                             --retry-connrefused -fsS \
-                            http://192.168.1.205:8082/api/rollback-test-fail
+                            http://192.168.1.205:8082/api/todos
                         '''
 
                         echo 'Production deployment successful!'
