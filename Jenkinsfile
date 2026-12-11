@@ -16,11 +16,14 @@ pipeline {
         stage('Checkout') {
             steps {
                 checkout scm
+
                 script {
                     env.IMAGE_TAG = sh(
-                        script: 'git rev-parse --short=12 HEAD',
+                        script: "git rev-parse --short=12 'HEAD^{tree}'",
                         returnStdout: true
                     ).trim()
+
+                    echo "Docker Image Tag: ${env.IMAGE_TAG}"
                 }
             }
         }
@@ -63,10 +66,7 @@ pipeline {
 
         stage('Build and Push Docker Images') {
             when {
-                anyOf {
-                    branch 'develop'
-                    branch 'main'
-                }
+                branch 'develop'
             }
 
             steps {
@@ -101,6 +101,35 @@ pipeline {
             }
         }
 
+        stage('Verify Existing Docker Images') {
+            when {
+                branch 'main'
+            }
+
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-credentials',
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_TOKEN'
+                    )
+                ]) {
+                    sh '''
+                        echo "$DOCKER_TOKEN" | docker login \
+                        -u "$DOCKER_USER" --password-stdin
+
+                        docker pull \
+                        $DOCKERHUB_NAMESPACE/todo-backend:$IMAGE_TAG
+
+                        docker pull \
+                        $DOCKERHUB_NAMESPACE/todo-frontend:$IMAGE_TAG
+
+                        docker logout
+                    '''
+                }
+            }
+        }
+
         stage('Deploy to Staging') {
             when {
                 branch 'develop'
@@ -122,6 +151,7 @@ pipeline {
 
                 sh '''
                     sleep 5
+
                     curl --retry 10 --retry-delay 3 \
                     --retry-connrefused -fsS \
                     http://192.168.1.204:8081/
@@ -165,6 +195,7 @@ pipeline {
 
                 sh '''
                     sleep 5
+
                     curl --retry 10 --retry-delay 3 \
                     --retry-connrefused -fsS \
                     http://192.168.1.205:8082/
