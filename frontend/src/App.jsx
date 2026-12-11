@@ -12,9 +12,24 @@ function App() {
     setTodos(data);
   };
 
-  useEffect(() => {
-    fetchTodos();
-  }, []);
+useEffect(() => {
+  let ignore = false;
+
+  fetch("/api/todos")
+    .then((response) => response.json())
+    .then((data) => {
+      if (!ignore) {
+        setTodos(data);
+      }
+    })
+    .catch((error) => {
+      console.error("Failed to fetch todos:", error);
+    });
+
+  return () => {
+    ignore = true;
+  };
+}, []);
 
   const addTodo = async () => {
     if (!task.trim()) return;
