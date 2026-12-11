@@ -1,12 +1,10 @@
 services:
   backend:
-    image: aswinsdockerr/todo-backend:latest
-    container_name: todo-backend
+    image: aswinsdockerr/todo-backend:${IMAGE_TAG:-latest}
     restart: unless-stopped
 
   frontend:
-    image: aswinsdockerr/todo-frontend:latest
-    container_name: todo-frontend
+    image: aswinsdockerr/todo-frontend:${IMAGE_TAG:-latest}
     ports:
       - "${APP_PORT:-8081}:80"
     depends_on:
